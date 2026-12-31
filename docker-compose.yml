@@ -9,6 +9,14 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:?Falta POSTGRES_PORT en .env}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      # Por TCP: el servidor temporal de inicialización solo escucha por socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
 volumes:
   postgres_data:
