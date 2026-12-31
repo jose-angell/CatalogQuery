@@ -1,6 +1,6 @@
 # SPEC 01 — PostgreSQL con Docker Compose
 
-> **Estado:** aprobado
+> **Estado:** implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-12-31
 > **Objetivo:** Levantar una base de datos PostgreSQL local con Docker Compose, configurada desde `.env` y con datos persistentes.
@@ -63,16 +63,16 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `docker compose up -d --wait` termina con código 0 y `docker compose ps` muestra `postgres` como `healthy`.
-- [ ] Una conexión por TCP con el usuario y la contraseña de `.env` ejecuta `SELECT current_database();` y devuelve el valor de `POSTGRES_DB`.
-- [ ] La misma conexión con una contraseña incorrecta es rechazada.
-- [ ] `docker compose port postgres 5432` devuelve `127.0.0.1:` seguido del valor de `POSTGRES_PORT`.
-- [ ] Una tabla de prueba sigue existiendo después de `docker compose down` y `docker compose up -d --wait`.
-- [ ] Al quitar cualquiera de las cuatro variables de `.env`, `docker compose config` falla y nombra la variable ausente.
-- [ ] `git check-ignore .env` devuelve `.env`.
-- [ ] `git ls-files --cached --others --exclude-standard` incluye `.env.example` y no incluye `.env`.
-- [ ] `docker-compose.yml` no contiene credenciales escritas.
-- [ ] `README.md` documenta la creación de `.env`, el arranque, la detención y el borrado de datos.
+- [x] `docker compose up -d --wait` termina con código 0 y `docker compose ps` muestra `postgres` como `healthy`.
+- [x] Una conexión por TCP con el usuario y la contraseña de `.env` ejecuta `SELECT current_database();` y devuelve el valor de `POSTGRES_DB`.
+- [x] La misma conexión con una contraseña incorrecta es rechazada.
+- [x] `docker compose port postgres 5432` devuelve `127.0.0.1:` seguido del valor de `POSTGRES_PORT`.
+- [x] Una tabla de prueba sigue existiendo después de `docker compose down` y `docker compose up -d --wait`.
+- [x] Al quitar cualquiera de las cuatro variables de `.env`, `docker compose config` falla y nombra la variable ausente.
+- [x] `git check-ignore .env` devuelve `.env`.
+- [x] `git ls-files --cached --others --exclude-standard` incluye `.env.example` y no incluye `.env`.
+- [x] `docker-compose.yml` no contiene credenciales escritas.
+- [x] `README.md` documenta la creación de `.env`, el arranque, la detención y el borrado de datos.
 
 La prueba de contraseña debe conectar con `-h postgres` desde el contenedor, o desde el equipo. La imagen no pide contraseña en conexiones por socket ni por `127.0.0.1` dentro del contenedor.
 
