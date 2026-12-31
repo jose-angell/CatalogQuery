@@ -1,0 +1,6 @@
+@CatalogQuery_HostAddress = http://localhost:5201
+
+GET {{CatalogQuery_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
