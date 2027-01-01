@@ -1,6 +1,6 @@
 # SPEC 02 — Entidad Brand
 
-> **Estado:** aprobado
+> **Estado:** implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2027-01-01
 > **Objetivo:** Crear la entidad de dominio `Brand`, con nombre normalizado, estado activo y fechas en UTC.
@@ -70,22 +70,22 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `dotnet build CatalogQuery.slnx` termina sin errores ni advertencias nuevas.
-- [ ] Las pruebas de la solución pasan y cubren cada criterio de comportamiento de esta lista.
-- [ ] `Brand` está en `CatalogQuery/Domain/Brand.cs` y ninguna propiedad tiene un `set` público.
-- [ ] Una marca nueva tiene `Id` distinto de `Guid.Empty` y de versión 7, `IsActive` en `true` y `UpdatedAt` en `null`.
-- [ ] `CreatedAt` coincide con la hora del `TimeProvider` y su `Kind` es `Utc`.
-- [ ] `"  Coca   Cola "` se guarda como `"COCA COLA"`, tanto al crear como al renombrar.
-- [ ] `"Nestlé"` se guarda como `"NESTLÉ"`.
-- [ ] Un nombre nulo, vacío o solo con espacios lanza `ArgumentException` o una derivada, al crear y al renombrar.
-- [ ] Un nombre normalizado de 200 caracteres se acepta y uno de 201 se rechaza.
-- [ ] Un `Rename` rechazado no modifica `Name` ni `UpdatedAt`.
-- [ ] `Deactivate` sobre una marca activa deja `IsActive` en `false` y asigna `UpdatedAt` en UTC.
-- [ ] `Activate` sobre una marca inactiva deja `IsActive` en `true` y asigna `UpdatedAt` en UTC.
-- [ ] Repetir `Activate`, `Deactivate` o `Rename` con el mismo valor normalizado no cambia `UpdatedAt`.
-- [ ] `Id` y `CreatedAt` no cambian con ninguna operación.
-- [ ] `CatalogQuery.csproj` no incorpora paquetes nuevos.
-- [ ] `CLAUDE.md` documenta la carpeta `Domain` y cómo ejecutar las pruebas.
+- [x] `dotnet build CatalogQuery.slnx` termina sin errores ni advertencias nuevas.
+- [x] Las pruebas de la solución pasan y cubren cada criterio de comportamiento de esta lista.
+- [x] `Brand` está en `CatalogQuery/Domain/Brand.cs` y ninguna propiedad tiene un `set` público.
+- [x] Una marca nueva tiene `Id` distinto de `Guid.Empty` y de versión 7, `IsActive` en `true` y `UpdatedAt` en `null`.
+- [x] `CreatedAt` coincide con la hora del `TimeProvider` y su `Kind` es `Utc`.
+- [x] `"  Coca   Cola "` se guarda como `"COCA COLA"`, tanto al crear como al renombrar.
+- [x] `"Nestlé"` se guarda como `"NESTLÉ"`.
+- [x] Un nombre nulo, vacío o solo con espacios lanza `ArgumentException` o una derivada, al crear y al renombrar.
+- [x] Un nombre normalizado de 200 caracteres se acepta y uno de 201 se rechaza.
+- [x] Un `Rename` rechazado no modifica `Name` ni `UpdatedAt`.
+- [x] `Deactivate` sobre una marca activa deja `IsActive` en `false` y asigna `UpdatedAt` en UTC.
+- [x] `Activate` sobre una marca inactiva deja `IsActive` en `true` y asigna `UpdatedAt` en UTC.
+- [x] Repetir `Activate`, `Deactivate` o `Rename` con el mismo valor normalizado no cambia `UpdatedAt`.
+- [x] `Id` y `CreatedAt` no cambian con ninguna operación.
+- [x] `CatalogQuery.csproj` no incorpora paquetes nuevos.
+- [x] `CLAUDE.md` documenta la carpeta `Domain` y cómo ejecutar las pruebas.
 
 ## Decisiones
 
@@ -104,6 +104,7 @@ Convenciones:
 - **Sí:** filtrar por el estado de la marca en las consultas futuras. Al reactivarla, cada producto conserva su propio estado.
 - **No:** desactivar los productos en cascada. Se perdería qué productos ya estaban inactivos.
 - **Sí:** proyecto xUnit. Sin API ni base de datos, es la forma repetible de comprobar las reglas.
+- **Sí:** constructor privado sin parámetros y `private set` en todas las propiedades. Prepara la clase para EF Core sin permitir cambios desde fuera. El mapeo se comprobará en la spec de persistencia.
 
 ## Riesgos
 
