@@ -354,6 +354,88 @@ public class ProductTests
         Assert.Equal(createdAt, product.CreatedAt);
     }
 
+    [Theory]
+    [InlineData("0.01")]
+    [InlineData("25.50")]
+    [InlineData("9999999999999999.99")]
+    public void ChangePrice_SetsPriceAndUpdatedAtInUtc(string value)
+    {
+        var product = NewProduct();
+        var price = ParseDecimal(value);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.ChangePrice(price, _time);
+
+        Assert.Equal(price, product.Price);
+        AssertUpdatedNow(product);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("10.505")]
+    [InlineData("10000000000000000")]
+    public void ChangePrice_WithInvalidPrice_ThrowsAndKeepsState(string value)
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.ChangePrice(ParseDecimal(value), _time));
+
+        Assert.Equal(10m, product.Price);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(5, true)]
+    public void SetStock_SetsStockAvailabilityAndUpdatedAtInUtc(int stock, bool isAvailable)
+    {
+        var product = NewProduct();
+        _time.Now = _time.Now.AddHours(1);
+
+        product.SetStock(stock, _time);
+
+        Assert.Equal(stock, product.Stock);
+        Assert.Equal(isAvailable, product.IsAvailable);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void SetStock_WithNegativeValue_ThrowsAndKeepsState()
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.SetStock(-1, _time));
+
+        Assert.Equal(1, product.Stock);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void PriceAndStock_WithSameValue_DoNotChangeUpdatedAt()
+    {
+        var product = NewProduct();
+
+        product.ChangePrice(10.00m, _time);
+        product.SetStock(1, _time);
+
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void ChangingPriceAndStock_DoesNotChangeIdOrCreatedAt()
+    {
+        var product = NewProduct();
+        var (id, createdAt) = (product.Id, product.CreatedAt);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.ChangePrice(20m, _time);
+        product.SetStock(7, _time);
+
+        Assert.Equal(id, product.Id);
+        Assert.Equal(createdAt, product.CreatedAt);
+    }
+
     private void AssertUpdatedNow(Product product)
     {
         Assert.Equal(_time.Now.UtcDateTime, product.UpdatedAt);

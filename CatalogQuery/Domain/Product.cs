@@ -99,6 +99,32 @@ public class Product
         Touch(timeProvider);
     }
 
+    public void ChangePrice(decimal price, TimeProvider timeProvider)
+    {
+        var validated = ValidatePrice(price);
+
+        if (validated == Price)
+        {
+            return;
+        }
+
+        Price = validated;
+        Touch(timeProvider);
+    }
+
+    public void SetStock(int stock, TimeProvider timeProvider)
+    {
+        var validated = ValidateStock(stock);
+
+        if (validated == Stock)
+        {
+            return;
+        }
+
+        Stock = validated;
+        Touch(timeProvider);
+    }
+
     private void Touch(TimeProvider timeProvider) =>
         UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
 
