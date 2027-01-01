@@ -56,21 +56,6 @@ public class Brand
         UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
     }
 
-    private static string NormalizeName(string name)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
-        // Sin separadores explícitos, Split corta por cualquier espacio en blanco.
-        var words = name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        var normalized = string.Join(' ', words).ToUpperInvariant();
-
-        if (normalized.Length > NameMaxLength)
-        {
-            throw new ArgumentException(
-                $"El nombre no puede superar los {NameMaxLength} caracteres.",
-                nameof(name));
-        }
-
-        return normalized;
-    }
+    private static string NormalizeName(string name) =>
+        NameNormalizer.Normalize(name, NameMaxLength, toUpperCase: true);
 }
