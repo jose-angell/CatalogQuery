@@ -130,6 +130,70 @@ public class BrandTests
     }
 
     [Fact]
+    public void Deactivate_ActiveBrand_SetsInactiveAndUpdatedAtInUtc()
+    {
+        var brand = new Brand("Acme", _time);
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Deactivate(_time);
+
+        Assert.False(brand.IsActive);
+        Assert.Equal(_time.Now.UtcDateTime, brand.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, brand.UpdatedAt!.Value.Kind);
+    }
+
+    [Fact]
+    public void Activate_InactiveBrand_SetsActiveAndUpdatedAtInUtc()
+    {
+        var brand = new Brand("Acme", _time);
+        brand.Deactivate(_time);
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Activate(_time);
+
+        Assert.True(brand.IsActive);
+        Assert.Equal(_time.Now.UtcDateTime, brand.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, brand.UpdatedAt!.Value.Kind);
+    }
+
+    [Fact]
+    public void Activate_ActiveBrand_DoesNotChangeUpdatedAt()
+    {
+        var brand = new Brand("Acme", _time);
+
+        brand.Activate(_time);
+
+        Assert.Null(brand.UpdatedAt);
+    }
+
+    [Fact]
+    public void Deactivate_InactiveBrand_DoesNotChangeUpdatedAt()
+    {
+        var brand = new Brand("Acme", _time);
+        brand.Deactivate(_time);
+        var updatedAt = brand.UpdatedAt;
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Deactivate(_time);
+
+        Assert.Equal(updatedAt, brand.UpdatedAt);
+    }
+
+    [Fact]
+    public void DeactivateAndActivate_DoNotChangeIdOrCreatedAt()
+    {
+        var brand = new Brand("Acme", _time);
+        var (id, createdAt) = (brand.Id, brand.CreatedAt);
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Deactivate(_time);
+        brand.Activate(_time);
+
+        Assert.Equal(id, brand.Id);
+        Assert.Equal(createdAt, brand.CreatedAt);
+    }
+
+    [Fact]
     public void Properties_HaveNoPublicSetter()
     {
         var publicSetters = typeof(Brand).GetProperties()

@@ -41,6 +41,21 @@ public class Brand
         UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
     }
 
+    public void Activate(TimeProvider timeProvider) => SetActive(true, timeProvider);
+
+    public void Deactivate(TimeProvider timeProvider) => SetActive(false, timeProvider);
+
+    private void SetActive(bool isActive, TimeProvider timeProvider)
+    {
+        if (IsActive == isActive)
+        {
+            return;
+        }
+
+        IsActive = isActive;
+        UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+    }
+
     private static string NormalizeName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
