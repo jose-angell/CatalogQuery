@@ -124,47 +124,47 @@ public void Deactivate(TimeProvider timeProvider);
 
 **Generales**
 
-- [ ] `dotnet build CatalogQuery.slnx` termina sin errores ni advertencias nuevas.
-- [ ] `dotnet test CatalogQuery.slnx` pasa y cubre cada criterio de comportamiento de esta lista.
-- [ ] Las pruebas existentes de `BrandTests.cs` pasan sin modificarse.
-- [ ] Ninguna propiedad de `Category` ni de `Product` tiene un `set` público.
-- [ ] `CatalogQuery.csproj` no incorpora paquetes nuevos.
-- [ ] `CLAUDE.md` documenta ambas entidades y las tres condiciones de visibilidad de un producto.
+- [x] `dotnet build CatalogQuery.slnx` termina sin errores ni advertencias nuevas.
+- [x] `dotnet test CatalogQuery.slnx` pasa y cubre cada criterio de comportamiento de esta lista.
+- [x] Las pruebas existentes de `BrandTests.cs` pasan sin modificarse.
+- [x] Ninguna propiedad de `Category` ni de `Product` tiene un `set` público.
+- [x] `CatalogQuery.csproj` no incorpora paquetes nuevos.
+- [x] `CLAUDE.md` documenta ambas entidades y las tres condiciones de visibilidad de un producto.
 
 **Comunes a Category y Product**
 
-- [ ] Una entidad nueva tiene `Id` de versión 7, `IsActive` en `true` y `UpdatedAt` en `null`.
-- [ ] `CreatedAt` coincide con la hora del `TimeProvider` y su `Kind` es `Utc`.
-- [ ] Cada operación que cambia un valor asigna `UpdatedAt` en UTC.
-- [ ] Repetir una operación con el mismo valor normalizado no cambia `UpdatedAt`.
-- [ ] Una operación rechazada no modifica ninguna propiedad, incluida `UpdatedAt`.
-- [ ] `Id` y `CreatedAt` no cambian con ninguna operación.
-- [ ] Un nombre nulo, vacío o solo con espacios lanza `ArgumentException` o una derivada, al crear y al renombrar.
+- [x] Una entidad nueva tiene `Id` de versión 7, `IsActive` en `true` y `UpdatedAt` en `null`.
+- [x] `CreatedAt` coincide con la hora del `TimeProvider` y su `Kind` es `Utc`.
+- [x] Cada operación que cambia un valor asigna `UpdatedAt` en UTC.
+- [x] Repetir una operación con el mismo valor normalizado no cambia `UpdatedAt`.
+- [x] Una operación rechazada no modifica ninguna propiedad, incluida `UpdatedAt`.
+- [x] `Id` y `CreatedAt` no cambian con ninguna operación.
+- [x] Un nombre nulo, vacío o solo con espacios lanza `ArgumentException` o una derivada, al crear y al renombrar.
 
 **Category**
 
-- [ ] `"  Ropa   deportiva "` se guarda como `"ROPA DEPORTIVA"`, al crear y al renombrar.
-- [ ] Un nombre normalizado de 200 caracteres se acepta y uno de 201 se rechaza.
+- [x] `"  Ropa   deportiva "` se guarda como `"ROPA DEPORTIVA"`, al crear y al renombrar.
+- [x] Un nombre normalizado de 200 caracteres se acepta y uno de 201 se rechaza.
 
 **Product**
 
-- [ ] `" abc-01 "` se guarda como `"ABC-01"`, al crear y con `ChangeSku`.
-- [ ] Un `SKU` nulo, vacío, con espacios internos o de 51 caracteres se rechaza, y uno de 50 se acepta.
-- [ ] `"  iPhone   15 "` se guarda como `"iPhone 15"`, al crear y al renombrar.
-- [ ] Un nombre normalizado de 500 caracteres se acepta y uno de 501 se rechaza.
-- [ ] `Guid.Empty` como `BrandId` se rechaza, al crear y con `ChangeBrand`.
-- [ ] Los precios `0.01`, `10.500` y `9999999999999999.99` se aceptan.
-- [ ] Los precios `0`, `-1`, `10.505` y `10000000000000000` se rechazan.
-- [ ] Un `Stock` de `0` se acepta y uno de `-1` se rechaza, al crear y con `SetStock`.
-- [ ] `IsAvailable` es `false` con `Stock` en `0` y `true` con `Stock` en `1`, también si el producto está inactivo.
-- [ ] Crear un producto con una lista de categorías nula, vacía o con un elemento nulo se rechaza.
-- [ ] Crear un producto con la misma categoría dos veces la guarda una sola vez.
-- [ ] Un producto admite varias categorías, y una misma categoría puede estar en varios productos.
-- [ ] `AddCategory` y `RemoveCategory` rechazan una categoría nula.
-- [ ] Añadir una categoría asignada o quitar una no asignada no cambia `Categories` ni `UpdatedAt`.
-- [ ] Quitar la última categoría lanza `InvalidOperationException` y el producto la conserva.
-- [ ] `Categories` no se puede modificar desde fuera, ni siquiera convirtiéndola a `ICollection<Category>`.
-- [ ] Un producto se puede crear con una categoría inactiva, y también se le puede añadir después.
+- [x] `" abc-01 "` se guarda como `"ABC-01"`, al crear y con `ChangeSku`.
+- [x] Un `SKU` nulo, vacío, con espacios internos o de 51 caracteres se rechaza, y uno de 50 se acepta.
+- [x] `"  iPhone   15 "` se guarda como `"iPhone 15"`, al crear y al renombrar.
+- [x] Un nombre normalizado de 500 caracteres se acepta y uno de 501 se rechaza.
+- [x] `Guid.Empty` como `BrandId` se rechaza, al crear y con `ChangeBrand`.
+- [x] Los precios `0.01`, `10.500` y `9999999999999999.99` se aceptan.
+- [x] Los precios `0`, `-1`, `10.505` y `10000000000000000` se rechazan.
+- [x] Un `Stock` de `0` se acepta y uno de `-1` se rechaza, al crear y con `SetStock`.
+- [x] `IsAvailable` es `false` con `Stock` en `0` y `true` con `Stock` en `1`, también si el producto está inactivo.
+- [x] Crear un producto con una lista de categorías nula, vacía o con un elemento nulo se rechaza.
+- [x] Crear un producto con la misma categoría dos veces la guarda una sola vez.
+- [x] Un producto admite varias categorías, y una misma categoría puede estar en varios productos.
+- [x] `AddCategory` y `RemoveCategory` rechazan una categoría nula.
+- [x] Añadir una categoría asignada o quitar una no asignada no cambia `Categories` ni `UpdatedAt`.
+- [x] Quitar la última categoría lanza `InvalidOperationException` y el producto la conserva.
+- [x] `Categories` no se puede modificar desde fuera, ni siquiera convirtiéndola a `ICollection<Category>`.
+- [x] Un producto se puede crear con una categoría inactiva, y también se le puede añadir después.
 
 ## Decisiones
 

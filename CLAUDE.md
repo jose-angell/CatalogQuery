@@ -25,15 +25,26 @@ Tests live in `CatalogQuery.Tests` (xUnit). Run a single test with `dotnet test 
 
 A single ASP.NET Core Web API project using attribute-routed controllers (not minimal APIs), with nullable reference types and implicit usings enabled.
 
-Domain entities live in `CatalogQuery/Domain` (namespace `CatalogQuery.Domain`); `Brand` is the only one so far. `WeatherForecastController` and `WeatherForecast` are still `webapi` template placeholders. There is no data access, service layer or OpenAPI/Swagger setup, so there are no established conventions for these to follow.
+Domain entities live in `CatalogQuery/Domain` (namespace `CatalogQuery.Domain`); they are `Brand`, `Category` and `Product`. `WeatherForecastController` and `WeatherForecast` are still `webapi` template placeholders. There is no data access, service layer or OpenAPI/Swagger setup, so there are no established conventions for these to follow.
 
-Entity conventions, as set by `Brand`:
+Entity conventions:
 
 - Properties have private setters, and state changes go through methods such as `Rename` or `Deactivate`.
 - A private parameterless constructor is reserved for Entity Framework Core.
 - `Id` is a `Guid.CreateVersion7()` assigned in the constructor.
-- Dates are UTC and come from a `TimeProvider` parameter. `UpdatedAt` stays `null` until a value really changes.
-- `Brand.Name` is trimmed, inner whitespace is collapsed and it is upper-cased (max 200 characters). Invalid names throw `ArgumentException`. Uniqueness is not enforced yet; it needs a unique index once persistence exists.
-- Deactivating a brand must hide it and all its products from the public catalog, while administrators still see them. Future catalog queries must filter by the brand's `IsActive` instead of changing the products.
+- Dates are UTC and come from a `TimeProvider` parameter. `UpdatedAt` stays `null` until a value really changes; a rejected operation changes nothing.
+- Invalid values throw `ArgumentException` or a derived type.
+- Names are normalized through `NameNormalizer`: trimmed and inner whitespace collapsed. `Brand.Name` and `Category.Name` are also upper-cased (max 200 characters). `Product.Name` keeps its casing (max 500).
+- `Product.SKU` is trimmed, upper-cased, has no whitespace and is at most 50 characters.
+- `Product.Price` is greater than 0, at most `9999999999999999.99` and has at most 2 decimals; it is never rounded. `Stock` is zero or more, and `IsAvailable` is computed as `Stock > 0`.
+- `Product` and `Category` are many-to-many. `Product.Categories` is read-only and changes through `AddCategory` and `RemoveCategory`; a product always keeps at least one category (removing the last one throws `InvalidOperationException`). Categories must be loaded before modifying them.
+- `Product` references its brand only by `BrandId`. There are no `Product.Brand` or `Category.Products` navigation properties. Inactive brands and categories can still be assigned.
+- Uniqueness of `Brand.Name`, `Category.Name` and `Product.SKU` is not enforced yet; it needs unique indexes once persistence exists.
+
+Public catalog visibility (future queries must apply it; administrators see everything):
+
+- A product is visible only if it is active, its brand is active and it has at least one active category.
+- Inactive categories are hidden, also inside products that remain visible.
+- Deactivating a brand or a category never modifies its products.
 
 `Program.cs` calls `UseAuthorization()`, but no authentication or authorization services or policies are configured.
