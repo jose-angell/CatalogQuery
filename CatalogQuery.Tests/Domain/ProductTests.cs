@@ -539,6 +539,80 @@ public class ProductTests
         Assert.Equal(createdAt, product.CreatedAt);
     }
 
+    [Fact]
+    public void Deactivate_ActiveProduct_SetsInactiveAndUpdatedAtInUtc()
+    {
+        var product = NewProduct();
+        _time.Now = _time.Now.AddHours(1);
+
+        product.Deactivate(_time);
+
+        Assert.False(product.IsActive);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void Activate_InactiveProduct_SetsActiveAndUpdatedAtInUtc()
+    {
+        var product = NewProduct();
+        product.Deactivate(_time);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.Activate(_time);
+
+        Assert.True(product.IsActive);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void Activate_ActiveProduct_DoesNotChangeUpdatedAt()
+    {
+        var product = NewProduct();
+
+        product.Activate(_time);
+
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void Deactivate_InactiveProduct_DoesNotChangeUpdatedAt()
+    {
+        var product = NewProduct();
+        product.Deactivate(_time);
+        var updatedAt = product.UpdatedAt;
+        _time.Now = _time.Now.AddHours(1);
+
+        product.Deactivate(_time);
+
+        Assert.Equal(updatedAt, product.UpdatedAt);
+    }
+
+    [Fact]
+    public void DeactivateAndActivate_DoNotChangeIdOrCreatedAt()
+    {
+        var product = NewProduct();
+        var (id, createdAt) = (product.Id, product.CreatedAt);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.Deactivate(_time);
+        product.Activate(_time);
+
+        Assert.Equal(id, product.Id);
+        Assert.Equal(createdAt, product.CreatedAt);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public void IsAvailable_OnInactiveProduct_StillDependsOnStock(int stock, bool expected)
+    {
+        var product = NewProduct(stock: stock);
+
+        product.Deactivate(_time);
+
+        Assert.Equal(expected, product.IsAvailable);
+    }
+
     private void AssertUpdatedNow(Product product)
     {
         Assert.Equal(_time.Now.UtcDateTime, product.UpdatedAt);

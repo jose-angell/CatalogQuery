@@ -158,6 +158,21 @@ public class Product
         Touch(timeProvider);
     }
 
+    public void Activate(TimeProvider timeProvider) => SetActive(true, timeProvider);
+
+    public void Deactivate(TimeProvider timeProvider) => SetActive(false, timeProvider);
+
+    private void SetActive(bool isActive, TimeProvider timeProvider)
+    {
+        if (IsActive == isActive)
+        {
+            return;
+        }
+
+        IsActive = isActive;
+        Touch(timeProvider);
+    }
+
     private void Touch(TimeProvider timeProvider) =>
         UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
 
