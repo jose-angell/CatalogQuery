@@ -104,6 +104,7 @@ Convenciones:
 - **Sí:** filtrar por el estado de la marca en las consultas futuras. Al reactivarla, cada producto conserva su propio estado.
 - **No:** desactivar los productos en cascada. Se perdería qué productos ya estaban inactivos.
 - **Sí:** proyecto xUnit. Sin API ni base de datos, es la forma repetible de comprobar las reglas.
+- **Sí:** constructor privado sin parámetros y `private set` en todas las propiedades. Prepara la clase para EF Core sin permitir cambios desde fuera. El mapeo se comprobará en la spec de persistencia.
 
 ## Riesgos
 

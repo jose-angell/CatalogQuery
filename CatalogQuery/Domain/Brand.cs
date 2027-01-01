@@ -28,6 +28,19 @@ public class Brand
 
     public DateTime? UpdatedAt { get; private set; }
 
+    public void Rename(string name, TimeProvider timeProvider)
+    {
+        var normalized = NormalizeName(name);
+
+        if (normalized == Name)
+        {
+            return;
+        }
+
+        Name = normalized;
+        UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+    }
+
     private static string NormalizeName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

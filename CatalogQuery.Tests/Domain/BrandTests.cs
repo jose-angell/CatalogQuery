@@ -65,6 +65,71 @@ public class BrandTests
     }
 
     [Fact]
+    public void Rename_NormalizesNameAndSetsUpdatedAtInUtc()
+    {
+        var brand = new Brand("Acme", _time);
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Rename("  Coca   Cola ", _time);
+
+        Assert.Equal("COCA COLA", brand.Name);
+        Assert.Equal(_time.Now.UtcDateTime, brand.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, brand.UpdatedAt!.Value.Kind);
+    }
+
+    [Fact]
+    public void Rename_DoesNotChangeIdOrCreatedAt()
+    {
+        var brand = new Brand("Acme", _time);
+        var (id, createdAt) = (brand.Id, brand.CreatedAt);
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Rename("Globex", _time);
+
+        Assert.Equal(id, brand.Id);
+        Assert.Equal(createdAt, brand.CreatedAt);
+    }
+
+    [Fact]
+    public void Rename_ToSameNormalizedName_DoesNotChangeUpdatedAt()
+    {
+        var brand = new Brand("Coca Cola", _time);
+        _time.Now = _time.Now.AddHours(1);
+        brand.Rename("Acme", _time);
+        var updatedAt = brand.UpdatedAt;
+        _time.Now = _time.Now.AddHours(1);
+
+        brand.Rename("  acme ", _time);
+
+        Assert.Equal(updatedAt, brand.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rename_WithMissingName_ThrowsAndKeepsState(string? name)
+    {
+        var brand = new Brand("Acme", _time);
+
+        Assert.ThrowsAny<ArgumentException>(() => brand.Rename(name!, _time));
+
+        Assert.Equal("ACME", brand.Name);
+        Assert.Null(brand.UpdatedAt);
+    }
+
+    [Fact]
+    public void Rename_WithNameOf201Characters_ThrowsAndKeepsState()
+    {
+        var brand = new Brand("Acme", _time);
+
+        Assert.ThrowsAny<ArgumentException>(() => brand.Rename(new string('A', 201), _time));
+
+        Assert.Equal("ACME", brand.Name);
+        Assert.Null(brand.UpdatedAt);
+    }
+
+    [Fact]
     public void Properties_HaveNoPublicSetter()
     {
         var publicSetters = typeof(Brand).GetProperties()
