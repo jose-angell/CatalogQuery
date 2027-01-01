@@ -1,0 +1,147 @@
+namespace CatalogQuery.Domain;
+
+public class Product
+{
+    private const int SkuMaxLength = 50;
+    private const int NameMaxLength = 500;
+    private const int PriceDecimals = 2;
+
+    // Límite de numeric(18,2).
+    private const decimal PriceMaxValue = 9999999999999999.99m;
+
+    private readonly List<Category> _categories = [];
+
+    // Para Entity Framework Core: al leer de la base asigna las propiedades sin validar.
+    private Product()
+    {
+        SKU = null!;
+        Name = null!;
+    }
+
+    public Product(
+        string sku,
+        string name,
+        Guid brandId,
+        decimal price,
+        int stock,
+        IEnumerable<Category> categories,
+        TimeProvider timeProvider)
+    {
+        SKU = NormalizeSku(sku);
+        Name = NormalizeName(name);
+        BrandId = ValidateBrandId(brandId);
+        Price = ValidatePrice(price);
+        Stock = ValidateStock(stock);
+        _categories = ValidateCategories(categories);
+        Id = Guid.CreateVersion7();
+        IsActive = true;
+        CreatedAt = timeProvider.GetUtcNow().UtcDateTime;
+    }
+
+    public Guid Id { get; private set; }
+
+    public string SKU { get; private set; }
+
+    public string Name { get; private set; }
+
+    public Guid BrandId { get; private set; }
+
+    public decimal Price { get; private set; }
+
+    public int Stock { get; private set; }
+
+    public bool IsActive { get; private set; }
+
+    public IReadOnlyCollection<Category> Categories => _categories.AsReadOnly();
+
+    public bool IsAvailable => Stock > 0;
+
+    public DateTime CreatedAt { get; private set; }
+
+    public DateTime? UpdatedAt { get; private set; }
+
+    private static string NormalizeSku(string sku)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sku);
+
+        var normalized = sku.Trim().ToUpperInvariant();
+
+        if (normalized.Any(char.IsWhiteSpace))
+        {
+            throw new ArgumentException("El SKU no puede contener espacios.", nameof(sku));
+        }
+
+        if (normalized.Length > SkuMaxLength)
+        {
+            throw new ArgumentException(
+                $"El SKU no puede superar los {SkuMaxLength} caracteres.",
+                nameof(sku));
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeName(string name) =>
+        NameNormalizer.Normalize(name, NameMaxLength, toUpperCase: false);
+
+    private static Guid ValidateBrandId(Guid brandId)
+    {
+        if (brandId == Guid.Empty)
+        {
+            throw new ArgumentException("La marca es obligatoria.", nameof(brandId));
+        }
+
+        return brandId;
+    }
+
+    private static decimal ValidatePrice(decimal price)
+    {
+        if (price <= 0 || price > PriceMaxValue)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(price),
+                price,
+                $"El precio debe ser mayor que 0 y no superar {PriceMaxValue}.");
+        }
+
+        // Compara por valor: 10.500 es válido y 10.505 no.
+        if (decimal.Round(price, PriceDecimals) != price)
+        {
+            throw new ArgumentException(
+                $"El precio no puede tener más de {PriceDecimals} decimales.",
+                nameof(price));
+        }
+
+        return price;
+    }
+
+    private static int ValidateStock(int stock)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stock);
+
+        return stock;
+    }
+
+    private static List<Category> ValidateCategories(IEnumerable<Category> categories)
+    {
+        ArgumentNullException.ThrowIfNull(categories);
+
+        var list = categories.ToList();
+
+        if (list.Count == 0)
+        {
+            throw new ArgumentException(
+                "El producto debe tener al menos una categoría.",
+                nameof(categories));
+        }
+
+        if (list.Any(category => category is null))
+        {
+            throw new ArgumentException(
+                "La lista no puede contener categorías nulas.",
+                nameof(categories));
+        }
+
+        return list.DistinctBy(category => category.Id).ToList();
+    }
+}
