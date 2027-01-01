@@ -60,6 +60,48 @@ public class Product
 
     public DateTime? UpdatedAt { get; private set; }
 
+    public void ChangeSku(string sku, TimeProvider timeProvider)
+    {
+        var normalized = NormalizeSku(sku);
+
+        if (normalized == SKU)
+        {
+            return;
+        }
+
+        SKU = normalized;
+        Touch(timeProvider);
+    }
+
+    public void Rename(string name, TimeProvider timeProvider)
+    {
+        var normalized = NormalizeName(name);
+
+        if (normalized == Name)
+        {
+            return;
+        }
+
+        Name = normalized;
+        Touch(timeProvider);
+    }
+
+    public void ChangeBrand(Guid brandId, TimeProvider timeProvider)
+    {
+        var validated = ValidateBrandId(brandId);
+
+        if (validated == BrandId)
+        {
+            return;
+        }
+
+        BrandId = validated;
+        Touch(timeProvider);
+    }
+
+    private void Touch(TimeProvider timeProvider) =>
+        UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+
     private static string NormalizeSku(string sku)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sku);

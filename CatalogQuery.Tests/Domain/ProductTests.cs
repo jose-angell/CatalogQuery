@@ -228,6 +228,139 @@ public class ProductTests
     }
 
     [Fact]
+    public void ChangeSku_NormalizesSkuAndSetsUpdatedAtInUtc()
+    {
+        var product = NewProduct();
+        _time.Now = _time.Now.AddHours(1);
+
+        product.ChangeSku(" xyz-02 ", _time);
+
+        Assert.Equal("XYZ-02", product.SKU);
+        AssertUpdatedNow(product);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("abc 01")]
+    [InlineData("AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEF")]
+    public void ChangeSku_WithInvalidSku_ThrowsAndKeepsState(string? sku)
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.ChangeSku(sku!, _time));
+
+        Assert.Equal("ABC-01", product.SKU);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void Rename_NormalizesNameAndSetsUpdatedAtInUtc()
+    {
+        var product = NewProduct();
+        _time.Now = _time.Now.AddHours(1);
+
+        product.Rename("  Galaxy   S30 ", _time);
+
+        Assert.Equal("Galaxy S30", product.Name);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void Rename_ChangingOnlyCase_IsARealChange()
+    {
+        var product = NewProduct();
+
+        product.Rename("IPHONE 15", _time);
+
+        Assert.Equal("IPHONE 15", product.Name);
+        AssertUpdatedNow(product);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rename_WithMissingName_ThrowsAndKeepsState(string? name)
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.Rename(name!, _time));
+
+        Assert.Equal("iPhone 15", product.Name);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void Rename_WithNameOf501Characters_ThrowsAndKeepsState()
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.Rename(new string('a', 501), _time));
+
+        Assert.Equal("iPhone 15", product.Name);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void ChangeBrand_SetsBrandAndUpdatedAtInUtc()
+    {
+        var product = NewProduct();
+        var brandId = Guid.CreateVersion7();
+        _time.Now = _time.Now.AddHours(1);
+
+        product.ChangeBrand(brandId, _time);
+
+        Assert.Equal(brandId, product.BrandId);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void ChangeBrand_WithEmptyId_ThrowsAndKeepsState()
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.ChangeBrand(Guid.Empty, _time));
+
+        Assert.Equal(_brandId, product.BrandId);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void SkuNameAndBrand_WithSameNormalizedValue_DoNotChangeUpdatedAt()
+    {
+        var product = NewProduct();
+
+        product.ChangeSku(" abc-01 ", _time);
+        product.Rename("  iPhone   15 ", _time);
+        product.ChangeBrand(_brandId, _time);
+
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void ChangingSkuNameAndBrand_DoesNotChangeIdOrCreatedAt()
+    {
+        var product = NewProduct();
+        var (id, createdAt) = (product.Id, product.CreatedAt);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.ChangeSku("XYZ-02", _time);
+        product.Rename("Galaxy S30", _time);
+        product.ChangeBrand(Guid.CreateVersion7(), _time);
+
+        Assert.Equal(id, product.Id);
+        Assert.Equal(createdAt, product.CreatedAt);
+    }
+
+    private void AssertUpdatedNow(Product product)
+    {
+        Assert.Equal(_time.Now.UtcDateTime, product.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, product.UpdatedAt!.Value.Kind);
+    }
+
+    [Fact]
     public void Properties_HaveNoPublicSetter()
     {
         var publicSetters = typeof(Product).GetProperties()
