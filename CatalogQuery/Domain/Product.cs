@@ -125,6 +125,39 @@ public class Product
         Touch(timeProvider);
     }
 
+    public void AddCategory(Category category, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+
+        if (_categories.Any(assigned => assigned.Id == category.Id))
+        {
+            return;
+        }
+
+        _categories.Add(category);
+        Touch(timeProvider);
+    }
+
+    public void RemoveCategory(Category category, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+
+        var index = _categories.FindIndex(assigned => assigned.Id == category.Id);
+
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (_categories.Count == 1)
+        {
+            throw new InvalidOperationException("El producto debe tener al menos una categoría.");
+        }
+
+        _categories.RemoveAt(index);
+        Touch(timeProvider);
+    }
+
     private void Touch(TimeProvider timeProvider) =>
         UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
 

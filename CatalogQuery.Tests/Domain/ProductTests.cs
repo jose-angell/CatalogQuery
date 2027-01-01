@@ -436,6 +436,109 @@ public class ProductTests
         Assert.Equal(createdAt, product.CreatedAt);
     }
 
+    [Fact]
+    public void AddCategory_AddsCategoryAndSetsUpdatedAtInUtc()
+    {
+        var shoes = NewCategory();
+        var sport = NewCategory("Deporte");
+        var product = NewProduct(categories: [shoes]);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.AddCategory(sport, _time);
+
+        Assert.Equal([shoes, sport], product.Categories);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void AddCategory_AlreadyAssigned_DoesNotChangeAnything()
+    {
+        var shoes = NewCategory();
+        var product = NewProduct(categories: [shoes]);
+
+        product.AddCategory(shoes, _time);
+
+        Assert.Equal([shoes], product.Categories);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void AddCategory_AcceptsInactiveCategory()
+    {
+        var product = NewProduct();
+        var category = NewCategory("Deporte");
+        category.Deactivate(_time);
+
+        product.AddCategory(category, _time);
+
+        Assert.Contains(category, product.Categories);
+    }
+
+    [Fact]
+    public void RemoveCategory_RemovesCategoryAndSetsUpdatedAtInUtc()
+    {
+        var shoes = NewCategory();
+        var sport = NewCategory("Deporte");
+        var product = NewProduct(categories: [shoes, sport]);
+        _time.Now = _time.Now.AddHours(1);
+
+        product.RemoveCategory(shoes, _time);
+
+        Assert.Equal([sport], product.Categories);
+        AssertUpdatedNow(product);
+    }
+
+    [Fact]
+    public void RemoveCategory_NotAssigned_DoesNotChangeAnything()
+    {
+        var shoes = NewCategory();
+        var product = NewProduct(categories: [shoes]);
+
+        product.RemoveCategory(NewCategory("Deporte"), _time);
+
+        Assert.Equal([shoes], product.Categories);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void RemoveCategory_LastOne_ThrowsAndKeepsState()
+    {
+        var shoes = NewCategory();
+        var product = NewProduct(categories: [shoes]);
+
+        Assert.Throws<InvalidOperationException>(() => product.RemoveCategory(shoes, _time));
+
+        Assert.Equal([shoes], product.Categories);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void AddAndRemoveCategory_WithNull_ThrowAndKeepState()
+    {
+        var product = NewProduct();
+
+        Assert.ThrowsAny<ArgumentException>(() => product.AddCategory(null!, _time));
+        Assert.ThrowsAny<ArgumentException>(() => product.RemoveCategory(null!, _time));
+
+        Assert.Single(product.Categories);
+        Assert.Null(product.UpdatedAt);
+    }
+
+    [Fact]
+    public void AddAndRemoveCategory_DoNotChangeIdOrCreatedAt()
+    {
+        var product = NewProduct();
+        var (id, createdAt) = (product.Id, product.CreatedAt);
+        var sport = NewCategory("Deporte");
+        _time.Now = _time.Now.AddHours(1);
+
+        product.AddCategory(sport, _time);
+        product.RemoveCategory(sport, _time);
+
+        Assert.Equal(id, product.Id);
+        Assert.Equal(createdAt, product.CreatedAt);
+    }
+
     private void AssertUpdatedNow(Product product)
     {
         Assert.Equal(_time.Now.UtcDateTime, product.UpdatedAt);
